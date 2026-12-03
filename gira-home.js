@@ -171,7 +171,7 @@ module.exports = function (RED) {
 
 
 
-    // wird ausgeführt nach dem die Nachricht empfangen wurde als handler
+    // wird ausgefï¿½hrt nach dem die Nachricht empfangen wurde als handler
     GiraListenerNode.prototype.handleEvent = function(id,/*socket*/socket,/*String*/event,/*Object*/data,/*Object*/flags) {
         var msg;
         var TFmsg;
@@ -191,10 +191,12 @@ module.exports = function (RED) {
         } catch(err) {
         uuidKey = null;
         }
-       if (uuidValue == 1) uuidValue = true;
-       if (uuidValue == 0) uuidValue = false;
-
-        if (isNaN(uuidValue) && uuidKey != null){
+       // Datentypen beibehalten:
+       // - echte JSON-Booleans bleiben true/false
+       // - Zahlen bleiben Zahlen, auch 0 und 1
+       // - numerische Zeichenketten bleiben Zeichenketten
+       // Nur nichtnumerische Zeichenketten werden als Base64-Werte dekodiert.
+        if (typeof uuidValue === "string" && isNaN(uuidValue) && uuidKey != null){
                 uuidValue = base64.decode(uuidValue);
                 uuidValue = utf8.decode(uuidValue);
         }
@@ -301,4 +303,3 @@ module.exports = function (RED) {
  // JSON.stringify
  // {"type":"subscribe","param":{"keys":["CO@2_0_0","CO@6_3_9","CO@2_1_14","CO@2_6_14","CO@7_7_2","CO@7_7_13"]}}
   }
-
